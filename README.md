@@ -53,3 +53,5 @@ streamlit run app/streamlit_app.py
 - Report per-class recall, not overall accuracy alone.
 - Keep `Q` and non-beat annotations separate from ventricular beats.
 - Validate externally before any real-world use.
+
+- By **Pavan Tiruveedhi**
