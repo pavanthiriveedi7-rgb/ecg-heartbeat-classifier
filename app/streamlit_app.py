@@ -1,8 +1,13 @@
-import sys
-from pathlib import Path
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+if st.button("Analyze record"):
+    try:
+        df, signal = build_beat_table(record_id)
+        X = extract_windows(df, signal)
+    except Exception as e:
+        st.error(
+            "Could not load this MIT-BIH record online. "
+            "PhysioNet may be temporarily unavailable or rate-limiting this app."
+        )
+        st.stop()
 
 import numpy as np
 import streamlit as st
