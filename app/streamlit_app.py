@@ -21,7 +21,7 @@ from src.model import ECGResNet1D
 from src.preprocessing import preprocess_window
 from src.explainability import occlusion_importance
 
-st.set_page_config(page_title="CardioScope 3D | ECG Heartbeat Screening", page_icon="🫀", layout="wide")
+st.set_page_config(page_title="CardioScope 3D | ECG Heartbeat Screening", layout="wide")
 
 COLORS = {"Normal": "#10b981", "Supraventricular": "#f59e0b", "Ventricular": "#ef4444",
           "Fusion": "#8b5cf6", "Unknown": "#64748b"}
@@ -132,7 +132,7 @@ def section(title, sub):
 model, device = load_model()
 
 st.markdown("""
-<div class="topbar"><div><h1>🫀 CardioScope 3D</h1>
+<div class="topbar"><div><h1>CardioScope 3D</h1>
 <div class="sub">AI heartbeat screening on real ECG recordings (MIT-BIH Arrhythmia Database)</div></div>
 <div><span class="tag">1D ResNet CNN</span><span class="tag">Unseen-patient testing</span><span class="tag">Research demo</span></div></div>
 """, unsafe_allow_html=True)

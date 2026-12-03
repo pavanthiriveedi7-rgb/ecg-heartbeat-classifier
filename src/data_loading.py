@@ -10,7 +10,9 @@ SYMBOL_TO_CLASS = {
     "J": "Supraventricular", "S": "Supraventricular",
     "V": "Ventricular", "E": "Ventricular",
     "F": "Fusion",
+    "/": "Unknown", "f": "Unknown", "Q": "Unknown",
 }
+
 
 def load_record(record_id, local_dir=None):
     if local_dir:
@@ -21,15 +23,16 @@ def load_record(record_id, local_dir=None):
         annotation = wfdb.rdann(record_id, "atr", pn_dir="mitdb")
     return record, annotation
 
+
 def build_beat_table(record_id, local_dir=None):
     record, annotation = load_record(record_id, local_dir)
     signal = record.p_signal[:, 0]
-    samples = annotation.sample
-    symbols = annotation.symbol
     rows = []
 
-    for i, (center, symbol) in enumerate(zip(samples, symbols)):
-        label = SYMBOL_TO_CLASS.get(symbol, "Unknown")
+    for i, (center, symbol) in enumerate(zip(annotation.sample, annotation.symbol)):
+        # Skip non-beat annotations such as rhythm changes and signal-quality markers.
+        if symbol not in SYMBOL_TO_CLASS:
+            continue
         start = int(center - WINDOW_BEFORE)
         end = int(center + WINDOW_AFTER)
         if start < 0 or end >= len(signal):
@@ -39,18 +42,20 @@ def build_beat_table(record_id, local_dir=None):
             "beat_index": i,
             "center_sample": int(center),
             "symbol": symbol,
-            "label": label,
+            "label": SYMBOL_TO_CLASS[symbol],
             "start": start,
             "end": end,
         })
 
     return pd.DataFrame(rows), signal
 
+
 def extract_windows(df, signal):
     return np.stack([
         signal[row.start:row.end].astype(np.float32)
         for row in df.itertuples(index=False)
     ])
+
 
 def encode_labels(df):
     return df["label"].map(CLASS_TO_ID).to_numpy()
